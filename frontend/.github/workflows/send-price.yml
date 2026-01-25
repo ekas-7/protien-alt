@@ -1,0 +1,29 @@
+name: Send daily 2.5kg price via WhatsApp
+
+on:
+  schedule:
+    # 04:30 UTC daily == 10:00 IST
+    - cron: '30 4 * * *'
+
+jobs:
+  send_price:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        run: npm ci
+        working-directory: ./
+
+      - name: Run price send script
+        env:
+          WA_PHONE_NUMBER_ID: ${{ secrets.WA_PHONE_NUMBER_ID }}
+          WA_ACCESS_TOKEN: ${{ secrets.WA_ACCESS_TOKEN }}
+          WA_TO_PHONE: ${{ secrets.WA_TO_PHONE }}
+        run: node ./scripts/fetch_and_send.mjs
